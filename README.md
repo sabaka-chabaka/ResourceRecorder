@@ -2,6 +2,8 @@
 
 A lightweight .NET background service for monitoring Windows system resources and logging load history to a database.
 
+**Website:** [sabaka-chabaka.github.io/ResourceRecorder](https://sabaka-chabaka.github.io/ResourceRecorder/) | **Download (Windows):** [app.zip (v1)](https://github.com/sabaka-chabaka/ResourceRecorder/releases/download/v1/app.zip)
+
 ## Collected Metrics
 * **CPU** — overall processor utilization (%)
 * **GPU** — graphics adapter utilization (`3D` / `Compute`, %)
@@ -44,3 +46,8 @@ dotnet run --project src/ResourceRecorder.Cli
    New-Service -Name "ResourceRecorder" -BinaryPathName "C:\Services\ResourceRecorder\ResourceRecorder.Cli.exe" -StartupType Automatic
    Start-Service -Name "ResourceRecorder"
    ```
+---
+
+<p align="center">
+  Part of <a href="https://github.com/sabaka-chabaka"><b>sabaka-chabaka's community</b></a> 🐾
+</p>

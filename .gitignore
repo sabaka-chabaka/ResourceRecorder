@@ -6,6 +6,10 @@
 # dotenv files
 .env
 
+# Website dependencies and build output
+website/node_modules/
+website/dist/
+
 # User-specific files
 *.rsuser
 *.suo
