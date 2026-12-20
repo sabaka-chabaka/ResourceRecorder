@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ResourceRecorder.Cli/ResourceRecorder.Cli.csproj" />
+    <Project Path="src/ResourceRecorder.Domain/ResourceRecorder.Domain.csproj" />
+    <Project Path="src/ResourceRecorder.Infrastructure/ResourceRecorder.Infrastructure.csproj" />
+  </Folder>
+</Solution>

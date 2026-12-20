@@ -1,0 +1,99 @@
+name: ResourceRecorder CI
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  
+jobs:
+  publish-windows:
+    name: Publish Solution (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish -c Release --no-build -o ./publish
+
+      - name: Upload Published Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: ./publish
+          
+  nuget-audit:
+    name: Audit Vulnerable NuGet Packages (Ubuntu)
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Audit NuGet packages and write summary
+        run: |
+          OUTPUT=$(dotnet list package --vulnerable --include-transitive)
+          {
+            echo "## NuGet Vulnerability Audit"
+            echo '```text'
+            echo "$OUTPUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          
+  codeql:
+    name: CodeQL Analysis (Ubuntu)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+
+      - name: Restore & Build Solution
+        run: |
+          dotnet restore
+          dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
