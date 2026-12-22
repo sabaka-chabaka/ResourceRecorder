@@ -47,13 +47,16 @@ public sealed class MetricsRecorderWorker : BackgroundService
                 var repository = scope.ServiceProvider.GetRequiredService<IResourceRecordRepository>();
                 await repository.AddAsync(record, stoppingToken);
 
+                var deleted = await repository.DeleteOlderThanAsync(DateTime.UtcNow.AddDays(-1), stoppingToken);
+
                 _logger.LogInformation(
-                    "[{Time}] CPU: {Cpu}% | GPU: {Gpu}% | RAM: {Used}/{Total} MB",
+                    "[{Time}] CPU: {Cpu}% | GPU: {Gpu}% | RAM: {Used}/{Total} MB | Deleted: {Deleted}",
                     record.Timestamp.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture),
                     record.CpuLoad,
                     record.GpuLoad,
                     record.UsedRam,
-                    record.TotalRam);
+                    record.TotalRam,
+                    deleted);
             }
             catch (OperationCanceledException)
             {
